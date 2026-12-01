@@ -33,6 +33,7 @@ import { EvidenciaService } from './evidencia.service';
 import { EvidenciaResponseDto } from './dto/evidencia-response.dto';
 import { CreateEvidenciaDto } from './dto/create-evidencia.dto';
 import { UpdateEvidenciaDto } from './dto/update-evidencia.dto';
+import { UPLOADS_DIR } from '../config/uploads.config';
 
 const EXTENSIONES_PERMITIDAS = ['.png', '.jpg', '.jpeg', '.webp'];
 const limitSize = 5 * 1024 * 1024; 
@@ -100,7 +101,7 @@ export class EvidenciaController {
   @UseInterceptors(
   FileInterceptor('photo', {
     storage: diskStorage({
-      destination: 'uploads',
+      destination: UPLOADS_DIR,
       // Nombre aleatorio: dos "foto.png" ya no se sobrescriben y el nombre no se puede adivinar.
       filename: (_req, file, cb) => cb(null, randomUUID() + extname(file.originalname).toLowerCase()),
     }),

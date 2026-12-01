@@ -25,6 +25,7 @@ import { EvidenciaRepository } from '../evidencia/evidencia.repository';
 import { EvidenciaResponseDto } from 'src/evidencia/dto/evidencia-response.dto';
 import { MisReportesResponseDto } from './dto/mis-reportes-response.dto';
 import {EstadisticaCategoriaDto} from './dto/estadistica-categoria.dto';
+import { UPLOADS_DIR } from '../config/uploads.config';
 
 /** Todo reporte nace en este estado y espera a que un admin lo modere. */
 const ESTADO_INICIAL = 'pendiente';
@@ -197,7 +198,7 @@ export class ReporteService {
     // Se leen antes de borrar: la cascada se lleva las filas y ya no sabríamos qué fotos quitar del disco.
     const evidencias = await this.evidenciaRepository.findByReporteId(id);
     await this.repository.delete(id);
-    await Promise.all(evidencias.filter((e) => e.foto).map((e) => unlink(join('uploads', e.foto)).catch(() => undefined)));
+    await Promise.all(evidencias.filter((e) => e.foto).map((e) => unlink(join(UPLOADS_DIR, e.foto)).catch(() => undefined)));
   }
 
   /**

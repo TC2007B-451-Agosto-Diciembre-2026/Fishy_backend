@@ -6,6 +6,7 @@ import helmet from 'helmet';
 import { networkInterfaces } from 'node:os';
 import { join } from 'node:path';
 import { AppModule } from './app.module';
+import { UPLOADS_DIR } from './config/uploads.config';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -23,7 +24,7 @@ async function bootstrap() {
   // crossOriginResourcePolicy: el frontend (otro puerto) necesita poder mostrar las fotos de /uploads.
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 
-  app.useStaticAssets(join(process.cwd(), 'uploads'), { prefix: '/uploads'});
+  app.useStaticAssets(UPLOADS_DIR, { prefix: '/uploads'});
   app.enableCors({
     origin: (origin, callback) => {
       // Permite herramientas sin Origin (Postman, curl, server-to-server)
@@ -50,15 +51,16 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('docs', app, document);
 
-  await app.listen(3000, '0.0.0.0');
-  new Logger('Bootstrap').log('API en http://localhost:3000 y en ' + lanUrls().join(', '));
+  const port = process.env.PORT ?? 3000;
+  await app.listen(port, '0.0.0.0');
+  new Logger('Bootstrap').log(`API running on port ${port}`);
 }
 
 function lanUrls(): string[] {
   return Object.values(networkInterfaces())
     .flat()
     .filter((i) => i?.family === 'IPv4' && !i.internal)
-    .map((i) => 'http://' + i!.address + ':3000');
+    .map((i) => 'http://' + i!.address + ':' + (process.env.PORT ?? 3000));
 }
 // void: la promesa se ignora a propósito (no-floating-promises).
 void bootstrap();

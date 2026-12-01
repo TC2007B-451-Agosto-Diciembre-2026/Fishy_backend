@@ -9,6 +9,7 @@ import { UpdateEvidenciaDto } from './dto/update-evidencia.dto';
 import { Evidencia } from './entities/evidencia.entity';
 import { Reporte } from '../reporte/entities/reporte.entity';
 import { EstadoRepository } from 'src/estado/estado.repository';
+import { UPLOADS_DIR } from '../config/uploads.config';
 
 @Injectable()
 export class EvidenciaService {
@@ -137,6 +138,6 @@ async crear(userID: string, dto: CreateEvidenciaDto): Promise<EvidenciaResponseD
 
   private async borrarArchivo(nombre: string): Promise<void> {
     if (!nombre) return;
-    await unlink(join('uploads', nombre)).catch(() => undefined);
+    await unlink(join(UPLOADS_DIR, nombre)).catch(() => undefined);
   }
 }
