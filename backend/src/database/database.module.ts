@@ -21,6 +21,9 @@ export const DB_POOL = 'DB_POOL';
           user: config.getOrThrow<string>('DB_USER'),
           password: config.get<string>('DB_PASSWORD', ''),
           database,
+          ssl: config.get<string>('DB_SSL', 'false') === 'true'
+            ? { minVersion: 'TLSv1.2' }
+            : undefined,
         });
       },
     },
